@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Ouest-France Scraper API by Piloterr – scrape Ouest-France data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=ouestfrance-scraper"><img src="images/banner.png" alt="Ouest-France Scraper API by Piloterr – scrape Ouest-France data as JSON" width="100%"></a>
 </p>
 
 # Ouest-France Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=ouestfrance-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Ouest-France Scraper API** lets you extract public data from Ouest-France as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Ouest-France Article API** — Read one Ouest-France story: headline, byline, timestamps, and paragraphs.
-- **Ouest-France Search API** — List Ouest-France stories from the front page, a section URL, or a keyword.
+- **Ouest-France Article API** — Get the headline, summary, authors, dates, section, image and body text of an Ouest-France article from its URL, for press monitoring and analysis.
+- **Ouest-France Search API** — List article headlines and links from the Ouest-France front page or a section page, optionally filtered by a keyword, to follow French news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Ouest-France Article API](#ouest-france-article-api) | `/v2/ouestfrance/article` | 100 | Read one Ouest-France story |
-| [Ouest-France Search API](#ouest-france-search-api) | `/v2/ouestfrance/search` | 100 | List Ouest-France stories from the front page, a section URL, or a keyword. |
+| [Ouest-France Article API](#ouest-france-article-api) | `/v2/ouestfrance/article` | 100 | Get the headline, summary, authors, dates, section, image and body text of an Ouest-France article from its URL, for press monitoring and analysis. |
+| [Ouest-France Search API](#ouest-france-search-api) | `/v2/ouestfrance/search` | 100 | List article headlines and links from the Ouest-France front page or a section page, optionally filtered by a keyword, to follow French news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=ouestfrance-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Ouest-France Article API
 
-Read one Ouest-France story: headline, byline, timestamps, and paragraphs.
+Get the headline, summary, authors, dates, section, image and body text of an Ouest-France article from its URL, for press monitoring and analysis.
 
 `GET | POST https://api.piloterr.com/v2/ouestfrance/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Ouest-France story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Ouest-France article URL from search. |
+| `query` | string | ✅ | Full URL of an article on ouest-france.fr or one of its subdomains, such as a url value returned by Ouest-France Search. A path starting with / also works. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/ouestfrance/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.ouest-france.fr/leditiondusoir/2026-12-04/comment-fabrique-t-on-le-sucre-on-a-visite-l-une-des-19-usines-francaises-voici-les-secrets-d-une-recette-inchangee-depuis-200-ans-2089cbff-84ff-4c2f-b57a-4768c710c90d",
+        "query": "https://www.ouest-france.fr/monde/cuba/commentaire-attaque-americaine-sur-cuba-limperialisme-chaotique-de-donald-trump-832c7c8e-02c2-11f2-a58a-82dd8596aa49",
     },
     timeout=120,
 )
@@ -85,14 +85,16 @@ type OuestFranceArticle = {
   url?: string;
   title?: string;
   authors?: string[];
+  section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.ouest-france.fr/leditiondusoir/2026-12-04/comment-fabrique-t-on-le-sucre-on-a-visite-l-une-des-19-usines-francaises-voici-les-secrets-d-une-recette-inchangee-depuis-200-ans-2089cbff-84ff-4c2f-b57a-4768c710c90d",
+  "query": "https://www.ouest-france.fr/monde/cuba/commentaire-attaque-americaine-sur-cuba-limperialisme-chaotique-de-donald-trump-832c7c8e-02c2-11f2-a58a-82dd8596aa49",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/ouestfrance/article?${params}`, {
@@ -113,7 +115,7 @@ POST https://api.piloterr.com/v2/ouestfrance/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.ouest-france.fr/leditiondusoir/2026-12-04/comment-fabrique-t-on-le-sucre-on-a-visite-l-une-des-19-usines-francaises-voici-les-secrets-d-une-recette-inchangee-depuis-200-ans-2089cbff-84ff-4c2f-b57a-4768c710c90d"}
+{"query": "https://www.ouest-france.fr/monde/cuba/commentaire-attaque-americaine-sur-cuba-limperialisme-chaotique-de-donald-trump-832c7c8e-02c2-11f2-a58a-82dd8596aa49"}
 ```
 </details>
 
@@ -123,18 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.ouest-france.fr/leditiondusoir/2026-12-04/comment-fabrique-t-on-le-sucre-on-a-visite-l-une-des-19-usines-francaises-voici-les…",
-  "title": "Comment fabrique-t-on le sucre ? On a visité l’une des 19 usines françaises, voici les secrets d’une recette i",
+  "url": "https://www.ouest-france.fr/monde/cuba/commentaire-attaque-americaine-sur-cuba-limperialisme-chaotique-de-donald-trump-832c7c8e-02c2-11f2…",
+  "title": "COMMENTAIRE. Attaque américaine sur Cuba : l’impérialisme chaotique de Donald Trump",
   "authors": [
     "example"
   ],
-  "image_url": "https://media.ouest-france.fr/v1/pictures/0851400056be1a1be5e0dc7cd58a3218-94e7d722-ecc7-11f1-9369-66ef1b7e4135.jpg?width=1260&client_id=…",
+  "section": "Cuba",
+  "image_url": "https://media.ouest-france.fr/v1/pictures/MjAyNjEyZmYzYzNlYWM2YTkxOTQwNWYyZDI3MzA2YTEyZjc1YzA?width=1260&height=708&focuspoint=50%2C48&cr…",
   "paragraphs": [
-    "Il suffit de passer devant l’une des 19 sucreries que compte la France (métropolitaine) pour se retrouver envoûté par le parfum du sucre …",
-    "Lire aussi : « Nous avons une attirance spontanée pour le sucre » : histoire d’une addiction mondiale"
+    "En bombardant Cuba, le président américain franchit un seuil inédit depuis la révolution castriste de 1959. Au-delà du sort d’un régime à…",
+    "Depuis l’arrivée au pouvoir de Fidel Castro en janvier 1959, jamais les États-Unis n’ont déclaré la guerre à Cuba. Formellement. Dans la …"
   ],
-  "description": "Comment passe-t-on de la betterave sucrière au sucre en poudre ? Pour le comprendre, l’édition du soir s’est faufilée dans une sucrerie d…",
-  "published_at": "2026-12-04T18:00:00+01:00"
+  "updated_at": "2026-12-28T15:34:34+01:00",
+  "description": "En bombardant Cuba, le président américain franchit un seuil inédit depuis la révolution castriste de 1959. Au-delà du sort d’un régime à…",
+  "published_at": "2026-12-28T15:34:34+01:00"
 }
 ```
 
@@ -142,17 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names or byline of the authors, when the page credits them. |
+| `section` | string | Section of the article, such as Cuba or Météo. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, ISO 8601. |
+| `description` | string | Short summary published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## Ouest-France Search API
 
-List Ouest-France stories from the front page, a section URL, or a keyword.
+List article headlines and links from the Ouest-France front page or a section page, optionally filtered by a keyword, to follow French news.
 
 `GET | POST https://api.piloterr.com/v2/ouestfrance/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -160,8 +166,8 @@ List Ouest-France stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Ouest-France URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, a page URL on ouest-france.fr, or a keyword that filters front page titles. |
+| `page` | number | — | Page of the list, starting at 1, with 20 stories per page. |
 
 ### Python example
 
@@ -174,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/ouestfrance/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.ouest-france.fr",
+        "query": "https://www.ouest-france.fr/monde/",
     },
     timeout=120,
 )
@@ -191,7 +197,6 @@ type OuestFranceSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -203,7 +208,7 @@ type OuestFranceSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.ouest-france.fr",
+  "query": "https://www.ouest-france.fr/monde/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/ouestfrance/search?${params}`, {
@@ -224,7 +229,7 @@ POST https://api.piloterr.com/v2/ouestfrance/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.ouest-france.fr"}
+{"query": "https://www.ouest-france.fr/monde/"}
 ```
 </details>
 
@@ -236,9 +241,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.ouest-france.fr/leditiondusoir/2026-12-04/comment-fabrique-t-on-le-sucre-on-a-visite-l-une-des-19-usines-francaises-voici-les…",
-      "title": "Comment fabrique-t-on le sucre ? On a visité l’une des 19 usines françaises, voici les secrets d’une recette inchangée depuis 200 ans",
-      "image_url": "https://media.ouest-france.fr/v1/pictures/0851400056be1a1be5e0dc7cd58a3218-94e7d722-ecc7-11f1-9369-66ef1b7e4135.jpg?width=1260&client_id=…"
+      "url": "https://www.ouest-france.fr/monde/cuba/frappes-americaines-sur-cuba-32-missiles-lances-depuis-les-etats-unis-un-blesse-des-drones-dattaqu…",
+      "title": "Frappes américaines sur Cuba : 32 missiles lancés depuis les États-Unis, un blessé, des drones d’attaque détruits… Ce que l’on sait"
+    },
+    {
+      "url": "https://www.ouest-france.fr/monde/cuba/direct-frappes-americaines-sur-cuba-emmanuel-macron-deplore-une-action-menee-en-violation-du-droit…",
+      "title": "DIRECT. Frappes américaines sur Cuba : Donald Trump se félicite d’un « succès total » et menace La Havane en cas de riposte"
     }
   ],
   "pagination": {
@@ -255,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories found on the page, each with title, url and, when the card has one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results and total_pages of the fetched list, and next, which is null. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -293,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Ouest-France plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Ouest-France plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=ouestfrance-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -309,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/ouestfrance/article` **100**, `/v2/ouestfrance/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/ouestfrance/article` **100**, `/v2/ouestfrance/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=ouestfrance-scraper) for plans.
 
 ### What data does the Ouest-France API return?
 
-Each endpoint returns structured JSON: **Ouest-France Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `description`; **Ouest-France Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Ouest-France Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Ouest-France Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Ouest-France results?
 
@@ -352,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=ouestfrance-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=ouestfrance-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=ouestfrance-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=ouestfrance-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Ouest-France is a trademark of its respective owner. This repository is not affiliated with or endorsed by Ouest-France. Examples are released under the MIT license.</sub>

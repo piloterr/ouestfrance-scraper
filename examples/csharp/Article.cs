@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://www.ouest-france.fr/leditiondusoir/2026-12-04/comment-fabrique-t-on-le-sucre-on-a-visite-l-une-des-19-usines-francaises-voici-les-secrets-d-une-recette-inchangee-depuis-200-ans-2089cbff-84ff-4c2f-b57a-4768c710c90d");
+    "query=" + Uri.EscapeDataString("https://www.ouest-france.fr/monde/cuba/commentaire-attaque-americaine-sur-cuba-limperialisme-chaotique-de-donald-trump-832c7c8e-02c2-11f2-a58a-82dd8596aa49");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/ouestfrance/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

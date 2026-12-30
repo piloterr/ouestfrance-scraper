@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php search.php
 
 $params = http_build_query([
-    'query' => 'https://www.ouest-france.fr',
+    'query' => 'https://www.ouest-france.fr/monde/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/ouestfrance/search?' . $params);
